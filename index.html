@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE VOID SYSTEM // VoidBreaker OS</title>
+  <meta name="description" content="Sistema gamificado de foco, estudos, tarefas e evolução pessoal para estudantes." />
+  <meta name="theme-color" content="#05050a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-void: #05050a;
+      --bg-panel: rgba(13, 13, 26, 0.88);
+      --border-glow: rgba(0, 243, 255, 0.22);
+      --cyan: #00f3ff;
+      --purple: #bc13fe;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(188, 19, 254, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 243, 255, 0.08), transparent 40%),
+        linear-gradient(rgba(0, 243, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #e2e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+    }
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+
+    .void-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 24px rgba(0, 243, 255, 0.05), inset 0 0 20px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    .void-panel-purple {
+      background: var(--bg-panel);
+      border: 1px solid rgba(188, 19, 254, 0.28);
+      box-shadow: 0 0 24px rgba(188, 19, 254, 0.08), inset 0 0 20px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    .neon-text-cyan {
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.45);
+    }
+
+    .neon-text-purple {
+      color: var(--purple);
+      text-shadow: 0 0 12px rgba(188, 19, 254, 0.55);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(0, 243, 255, 0.16), rgba(188, 19, 254, 0.16));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(0, 243, 255, 0.2);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070710; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.3); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 243, 255, 0.6); }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-dot { animation: pulseGlow 2s infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- TOP HUD -->
+  <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-[#05050a]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#00f3ff] pulse-dot"></span>
+        <div>
+          <h1 class="font-orbitron text-lg sm:text-xl font-black tracking-wider bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-500 bg-clip-text text-transparent">
+            THE VOID SYSTEM
+          </h1>
+          <p class="font-mono-tech text-[11px] text-slate-400 tracking-widest">
+            VOIDBREAKER STUDENT OS // v4.0
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-mono-tech text-xs">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
+          STATUS: CONECTADO
+        </span>
+        <span id="hud-clock" class="px-2.5 py-1 rounded border border-cyan-500/20 bg-slate-900/80 text-cyan-300">
+          00:00:00
+        </span>
+
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Alternar Efeitos Sonoros"
+          class="px-2.5 py-1 rounded border border-slate-700 hover:border-cyan-400/60 bg-slate-900/80 text-slate-300 transition">
+          🔊 SOM: ON
+        </button>
+
+        <button onclick="exportData()" title="Exportar Backup JSON"
+          class="px-2.5 py-1 rounded border border-cyan-500/30 hover:bg-cyan-500/15 text-cyan-300 transition">
+          ⬇ BACKUP
+        </button>
+
+        <label title="Importar Backup JSON"
+          class="cursor-pointer px-2.5 py-1 rounded border border-purple-500/30 hover:bg-purple-500/15 text-purple-300 transition">
+          ⬆ RESTAURAR
+          <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)" />
+        </label>
+
+        <button onclick="resetSystem()"
+          class="px-2.5 py-1 rounded border border-rose-500/40 hover:bg-rose-500/20 text-rose-400 transition">
+          RESET
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT COLUMN: PROFILE & ATTRIBUTES -->
+    <aside class="lg:col-span-4 space-y-6">
+
+      <!-- HUNTER / STUDENT CARD -->
+      <section class="void-panel rounded-xl p-5 relative overflow-hidden">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="relative group cursor-pointer shrink-0" onclick="document.getElementById('avatar-input').click()" title="Alterar Foto de Perfil">
+              <div id="rank-badge"
+                class="w-14 h-14 rounded-full border-2 border-cyan-400 bg-slate-950 flex items-center justify-center font-orbitron text-2xl font-black text-cyan-300 shadow-[0_0_18px_rgba(0,243,255,0.35)] overflow-hidden">
+                E
+              </div>
+              <div class="absolute inset-0 rounded-full bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-xs text-cyan-300 transition">
+                📷
+              </div>
+              <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="profile-name" class="font-orbitron text-lg font-bold text-white tracking-wide">ESTUDANTE</h2>
+                <button onclick="editProfile()" class="text-xs text-cyan-400 hover:text-cyan-300" title="Editar Perfil">✏️</button>
+              </div>
+              <p id="profile-title" class="font-mono-tech text-xs text-cyan-400 uppercase tracking-wider">
+                RANK E // INICIANTE
+              </p>
+              <p id="profile-course" class="text-xs text-slate-400 mt-0.5">Foco: Estudos & Evolução</p>
+            </div>
+          </div>
+          <span id="profile-id" class="font-mono-tech text-[11px] px-2 py-0.5 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">
+            #VOID
+          </span>
+        </div>
+
+        <!-- LEVEL & XP -->
+        <div class="mt-5">
+          <div class="flex items-end justify-between">
+            <span class="font-orbitron text-xl font-black text-white">
+              NÍVEL <span id="level-val" class="neon-text-cyan">1</span>
+            </span>
+            <span class="font-mono-tech text-xs text-slate-300">
+              <span id="xp-current">0</span> / <span id="xp-next">100</span> XP
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-900 rounded-full mt-2 overflow-hidden border border-slate-800">
+            <div id="xp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- QUICK STATS -->
+        <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-800/80 text-center">
+          <div class="bg-slate-900/60 rounded-lg p-2 border border-slate-800">
+            <div class="font-mono-tech text-[10px] text-slate-400">STREAK</div>
+            <div class="font-orbitron text-sm font-bold text-amber-400 mt-0.5">🔥 <span id="stat-streak">0</span>d</div>
+          </div>
+          <div class="bg-slate-900/60 rounded-lg p-2 border border-slate-800">
+            <div class="font-mono-tech text-[10px] text-slate-400">FOCO HOJE</div>
+            <div class="font-orbitron text-sm font-bold text-purple-400 mt-0.5"><span id="stat-focus-today">0</span>m</div>
+          </div>
+          <div class="bg-slate-900/60 rounded-lg p-2 border border-slate-800">
+            <div class="font-mono-tech text-[10px] text-slate-400">MISSÕES</div>
+            <div class="font-orbitron text-sm font-bold text-emerald-400 mt-0.5"><span id="stat-quests-done">0</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTRIBUTES MATRIX -->
+      <section class="void-panel rounded-xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-orbitron text-sm font-bold tracking-wider text-slate-200 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-cyan-400 rounded-sm"></span>
+            MATRIZ DE ATRIBUTOS
+          </h3>
+          <span class="font-mono-tech text-[11px] text-slate-400">EVOLUÇÃO REAL</span>
+        </div>
+
+        <div class="space-y-3" id="attributes-list">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- PWA INSTALL BANNER (if available) -->
+      <section id="pwa-banner" class="hidden void-panel-purple rounded-xl p-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-orbitron text-xs font-bold text-cyan-300">SISTEMA DETECTADO</h4>
+            <p class="text-xs text-slate-300 mt-0.5">Instale o Void System como App offline no seu dispositivo.</p>
+          </div>
+          <button id="btn-install-pwa"
+            class="px-3 py-1.5 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-orbitron text-xs font-bold transition shrink-0">
+            INSTALAR
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT COLUMN: COMMAND CENTER -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- NAVIGATION TABS -->
+      <nav class="flex flex-wrap gap-2">
+        <button onclick="switchTab('quests')" id="tab-quests"
+          class="tab-btn active px-4 py-2 rounded-lg border border-slate-800 bg-slate-900/70 font-orbitron text-xs font-bold tracking-wider text-slate-300 hover:text-white transition">
+          ⚔️ MISSÕES
+        </button>
+        <button onclick="switchTab('focus')" id="tab-focus"
+          class="tab-btn px-4 py-2 rounded-lg border border-slate-800 bg-slate-900/70 font-orbitron text-xs font-bold tracking-wider text-slate-300 hover:text-white transition">
+          ⏱️ PORTAL DE FOCO
+        </button>
+        <button onclick="switchTab('planner')" id="tab-planner"
+          class="tab-btn px-4 py-2 rounded-lg border border-slate-800 bg-slate-900/70 font-orbitron text-xs font-bold tracking-wider text-slate-300 hover:text-white transition">
+          📅 PLANNER SEMANAL
+        </button>
+        <button onclick="switchTab('notes')" id="tab-notes"
+          class="tab-btn px-4 py-2 rounded-lg border border-slate-800 bg-slate-900/70 font-orbitron text-xs font-bold tracking-wider text-slate-300 hover:text-white transition">
+          📓 ANOTAÇÕES
+        </button>
+        <button onclick="switchTab('achievements')" id="tab-achievements"
+          class="tab-btn px-4 py-2 rounded-lg border border-slate-800 bg-slate-900/70 font-orbitron text-xs font-bold tracking-wider text-slate-300 hover:text-white transition">
+          🏆 CONQUISTAS
+        </button>
+      </nav>
+
+      <!-- TAB 1: QUESTS / MISSIONS -->
+      <section id="panel-quests" class="void-panel rounded-xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-orbitron text-base font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-cyan-400 rounded-sm"></span>
+              MISSÕES & TAREFAS
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Organize estudos, exercícios e entregas. Diárias renovam todo dia.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 font-mono-tech text-xs">
+            <button onclick="setQuestFilter('ALL')" class="q-filter px-2.5 py-1 rounded border border-cyan-500/40 bg-cyan-500/15 text-cyan-300" data-filter="ALL">TODAS</button>
+            <button onclick="setQuestFilter('INT')" class="q-filter px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-white" data-filter="INT">INT</button>
+            <button onclick="setQuestFilter('STR')" class="q-filter px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-white" data-filter="STR">STR</button>
+            <button onclick="setQuestFilter('AGI')" class="q-filter px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-white" data-filter="AGI">AGI</button>
+            <button onclick="setQuestFilter('VIT')" class="q-filter px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-white" data-filter="VIT">VIT</button>
+          </div>
+        </div>
+
+        <!-- ADD QUEST FORM -->
+        <form onsubmit="addQuest(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+          <input id="q-title" type="text" required placeholder="Nova missão (ex: Estudar Cálculo 40m, Fazer 30 flexões...)"
+            class="sm:col-span-5 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded px-3 py-2 text-sm text-white outline-none" />
+
+          <input id="q-subject" type="text" placeholder="Matéria/Tag (ex: Física)"
+            class="sm:col-span-2 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded px-3 py-2 text-sm text-white outline-none" />
+
+          <select id="q-attr" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded px-2 py-2 text-xs font-mono-tech text-cyan-300 outline-none">
+            <option value="INT">INT (Estudo)</option>
+            <option value="STR">STR (Força)</option>
+            <option value="AGI">AGI (Cardio)</option>
+            <option value="VIT">VIT (Saúde)</option>
+          </select>
+
+          <select id="q-diff" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded px-2 py-2 text-xs font-mono-tech text-purple-300 outline-none">
+            <option value="15">Fácil (+15 XP)</option>
+            <option value="30" selected>Média (+30 XP)</option>
+            <option value="50">Difícil (+50 XP)</option>
+            <option value="100">Boss (+100 XP)</option>
+          </select>
+
+          <button type="submit"
+            class="sm:col-span-1 bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-300 font-orbitron text-xs font-bold rounded py-2 transition">
+            ADD
+          </button>
+
+          <div class="sm:col-span-12 flex items-center gap-4 text-xs text-slate-400 pt-1">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="q-type" value="daily" checked class="accent-cyan-400" />
+              <span>Missão Diária (Renova todo dia)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="q-type" value="once" class="accent-purple-400" />
+              <span>Tarefa Única (Prova / Trabalho / Entrega)</span>
+            </label>
+          </div>
+        </form>
+
+        <!-- QUEST LIST -->
+        <div id="quest-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- TAB 2: FOCUS PORTAL (DUNGEON TIMER PRO) -->
+      <section id="panel-focus" class="hidden void-panel-purple rounded-xl p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-orbitron text-base font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-purple-400 rounded-sm"></span>
+              PORTAL DE FOCO (DUNGEON TIMER)
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Conclua sessões sem interrupções para ganhar XP e Inteligência (INT).</p>
+          </div>
+          <button id="btn-noise" onclick="toggleAmbientNoise()"
+            class="px-3 py-1.5 rounded border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 font-mono-tech text-xs text-purple-300 transition">
+            🎧 RUÍDO DE FOCO: OFF
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- TIMER DISPLAY -->
+          <div class="md:col-span-5 bg-slate-950/80 border border-purple-500/30 rounded-xl p-6 text-center shadow-inner">
+            <div id="timer-display" class="font-orbitron text-5xl sm:text-6xl font-black neon-text-purple tracking-wider">
+              25:00
+            </div>
+            <div id="timer-mode-label" class="font-mono-tech text-xs text-slate-400 mt-2 tracking-widest uppercase">
+              MODO EXPLORAÇÃO // FOCO
+            </div>
+          </div>
+
+          <!-- CONTROLS -->
+          <div class="md:col-span-7 space-y-4">
+            <div>
+              <label class="block font-mono-tech text-xs text-slate-400 mb-1">VINCULAR MATÉRIA / MISSÃO (OPCIONAL)</label>
+              <input id="focus-task-label" type="text" placeholder="Ex: Revisão de Algoritmos..."
+                class="w-full bg-slate-900 border border-slate-700 focus:border-purple-400 rounded px-3 py-2 text-sm text-white outline-none" />
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setTimerPreset(15, 'FOCO RÁPIDO')" class="px-3 py-1.5 rounded border border-slate-700 hover:border-purple-400 text-xs font-mono-tech text-slate-300">15m</button>
+              <button onclick="setTimerPreset(25, 'POMODORO')" class="px-3 py-1.5 rounded border border-purple-500/50 bg-purple-500/15 text-xs font-mono-tech text-purple-300">25m</button>
+              <button onclick="setTimerPreset(50, 'DEEP WORK')" class="px-3 py-1.5 rounded border border-slate-700 hover:border-purple-400 text-xs font-mono-tech text-slate-300">50m</button>
+              <button onclick="setTimerPreset(5, 'PAUSA CURTA', true)" class="px-3 py-1.5 rounded border border-emerald-500/30 text-xs font-mono-tech text-emerald-300">5m Pausa</button>
+              <button onclick="setTimerPreset(15, 'PAUSA LONGA', true)" class="px-3 py-1.5 rounded border border-emerald-500/30 text-xs font-mono-tech text-emerald-300">15m Pausa</button>
+            </div>
+
+            <div class="flex gap-3 pt-1">
+              <button id="btn-timer-start" onclick="toggleTimer()"
+                class="flex-1 py-3 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400 font-orbitron text-xs font-bold tracking-wider text-white transition">
+                ENTRAR NO PORTAL
+              </button>
+              <button onclick="resetTimer()"
+                class="px-4 py-3 rounded-lg bg-slate-900 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/50 font-orbitron text-xs font-bold text-slate-300 hover:text-rose-300 transition">
+                ABANDONAR
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SESSION LOG -->
+        <div class="border-t border-slate-800 pt-4">
+          <h4 class="font-mono-tech text-xs text-slate-400 mb-2">HISTÓRICO DE SESSÕES RECENTES</h4>
+          <div id="focus-history" class="space-y-1.5 max-h-36 overflow-y-auto text-xs font-mono-tech text-slate-300">
+            <p class="text-slate-500">Nenhuma sessão concluída hoje.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WEEKLY PLANNER -->
+      <section id="panel-planner" class="hidden void-panel rounded-xl p-5 space-y-4">
+        <div>
+          <h3 class="font-orbitron text-base font-bold text-white flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-cyan-400 rounded-sm"></span>
+            PLANNER SEMANAL DE ESTUDOS
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Organize sua grade de estudos, aulas e treinos da semana.</p>
+        </div>
+
+        <form onsubmit="addPlannerItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+          <select id="p-day" class="sm:col-span-3 bg-slate-900 border border-slate-700 rounded px-2.5 py-2 text-xs font-mono-tech text-cyan-300 outline-none">
+            <option value="Seg">Segunda-feira</option>
+            <option value="Ter">Terça-feira</option>
+            <option value="Qua">Quarta-feira</option>
+            <option value="Qui">Quinta-feira</option>
+            <option value="Sex">Sexta-feira</option>
+            <option value="Sáb">Sábado</option>
+            <option value="Dom">Domingo</option>
+          </select>
+          <input id="p-time" type="text" placeholder="Horário (ex: 19:00)" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded px-2.5 py-2 text-xs text-white outline-none" />
+          <input id="p-task" type="text" required placeholder="Atividade / Matéria (ex: Revisar Python)" class="sm:col-span-5 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white outline-none" />
+          <button type="submit" class="sm:col-span-2 bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-300 font-orbitron text-xs font-bold rounded py-2 transition">
+            AGENDAR
+          </button>
+        </form>
+
+        <div id="planner-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- TAB 4: NOTES -->
+      <section id="panel-notes" class="hidden void-panel rounded-xl p-5 space-y-4">
+        <div>
+          <h3 class="font-orbitron text-base font-bold text-white flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-cyan-400 rounded-sm"></span>
+            CADERNO DE BORDO (ANOTAÇÕES)
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Salve resumos, fórmulas, links úteis ou lembretes rápidos offline.</p>
+        </div>
+
+        <form onsubmit="addNote(event)" class="space-y-2.5 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+          <input id="n-title" type="text" required placeholder="Título da anotação (ex: Fórmulas de Física / Comandos Git)"
+            class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded px-3 py-2 text-sm text-white outline-none" />
+          <textarea id="n-body" rows="3" required placeholder="Escreva seu resumo ou lembrete..."
+            class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded px-3 py-2 text-sm text-white outline-none resize-y"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-300 font-orbitron text-xs font-bold rounded transition">
+              SALVAR ANOTAÇÃO
+            </button>
+          </div>
+        </form>
+
+        <div id="notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- TAB 5: ACHIEVEMENTS -->
+      <section id="panel-achievements" class="hidden void-panel rounded-xl p-5 space-y-4">
+        <div>
+          <h3 class="font-orbitron text-base font-bold text-white flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-amber-400 rounded-sm"></span>
+            CONQUISTAS DO SISTEMA
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Desbloqueie medalhas mantendo a consistência nos estudos e treinos.</p>
+        </div>
+
+        <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-4 py-6 mt-4 border-t border-slate-900 text-center font-mono-tech text-xs text-slate-500">
+    THE VOID SYSTEM // OFFLINE-FIRST STUDENT OS // NENHUM DADO É ENVIADO EXTERNAMENTE
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-lg border border-cyan-400/60 bg-slate-950/95 text-cyan-200 font-mono-tech text-xs shadow-[0_0_20px_rgba(0,243,255,0.25)]">
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'void_system_v4_state';
+    const DAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    const DEFAULT_STATE = {
+      profile: {
+        name: 'ESTUDANTE',
+        course: 'Foco: Estudos & Evolução',
+        id: '#VOID-' + Math.floor(1000 + Math.random() * 9000),
+        avatar: ''
+      },
+      level: 1,
+      xp: 0,
+      streak: 1,
+      lastActiveDate: getLocalDateStr(),
+      focusMinutesToday: 0,
+      totalFocusMinutes: 0,
+      questsCompletedTotal: 0,
+      soundEnabled: true,
+      attributes: {
+        STR: 10,
+        AGI: 10,
+        VIT: 10,
+        INT: 10
+      },
+      quests: [
+        { id: 'q1', title: 'Estudo focado ou leitura profunda (25m+)', subject: 'Estudos', attr: 'INT', xp: 30, type: 'daily', done: false },
+        { id: 'q2', title: 'Flexões ou treino de força', subject: 'Treino', attr: 'STR', xp: 30, type: 'daily', done: false },
+        { id: 'q3', title: 'Caminhada, corrida ou alongamento', subject: 'Cardio', attr: 'AGI', xp: 20, type: 'daily', done: false },
+        { id: 'q4', title: 'Beber 2.5L+ de água', subject: 'Saúde', attr: 'VIT', xp: 15, type: 'daily', done: false }
+      ],
+      planner: [],
+      notes: [],
+      focusHistory: []
+    };
+
+    let state = loadState();
+    let currentQuestFilter = 'ALL';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ==================== DAILY RESET & STREAK ====================
+    function checkDailyRollover() {
+      const today = getLocalDateStr();
+      if (state.lastActiveDate !== today) {
+        const last = new Date(state.lastActiveDate + 'T00:00:00');
+        const curr = new Date(today + 'T00:00:00');
+        const diffDays = Math.round((curr - last) / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) {
+          state.streak += 1;
+        } else if (diffDays > 1) {
+          state.streak = 1;
+        }
+
+        state.lastActiveDate = today;
+        state.focusMinutesToday = 0;
+        state.quests.forEach(q => {
+          if (q.type === 'daily') q.done = false;
+        });
+        saveState();
+      }
+    }
+
+    // ==================== AUDIO (WEB AUDIO API) ====================
+    let audioCtx = null;
+    let noiseNode = null;
+    let isNoisePlaying = false;
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+
+    function playChime(freq = 587.33, duration = 0.18) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = state.soundEnabled ? '🔊 SOM: ON' : '🔇 SOM: OFF';
+      saveState();
+    }
+
+    function toggleAmbientNoise() {
+      const btn = document.getElementById('btn-noise');
+      if (isNoisePlaying && noiseNode) {
+        noiseNode.disconnect();
+        noiseNode = null;
+        isNoisePlaying = false;
+        btn.textContent = '🎧 RUÍDO DE FOCO: OFF';
+        return;
+      }
+      try {
+        const ctx = getAudioCtx();
+        const bufferSize = 2 * ctx.sampleRate;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = output[i];
+          output[i] *= 0.15;
+        }
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = buffer;
+        whiteNoise.loop = true;
+        whiteNoise.connect(ctx.destination);
+        whiteNoise.start(0);
+        noiseNode = whiteNoise;
+        isNoisePlaying = true;
+        btn.textContent = '🎧 RUÍDO DE FOCO: ON';
+      } catch {
+        showToast('Não foi possível iniciar o áudio ambiente.');
+      }
+    }
+
+    // ==================== LEVEL & RANK LOGIC ====================
+    function getXpForNextLevel(lvl) {
+      return lvl * 100;
+    }
+
+    function getRankInfo(lvl) {
+      if (lvl >= 30) return { letter: 'S', title: 'RANK S // MONARCA DO FOCO' };
+      if (lvl >= 20) return { letter: 'A', title: 'RANK A // MESTRE' };
+      if (lvl >= 12) return { letter: 'B', title: 'RANK B // VETERANO' };
+      if (lvl >= 7)  return { letter: 'C', title: 'RANK C // CAÇADOR' };
+      if (lvl >= 3)  return { letter: 'D', title: 'RANK D // APRENDIZ' };
+      return { letter: 'E', title: 'RANK E // INICIANTE' };
+    }
+
+    function gainXp(amount, attr = null) {
+      state.xp += amount;
+      if (attr && state.attributes[attr] !== undefined) {
+        state.attributes[attr] += 1;
+      }
+
+      let needed = getXpForNextLevel(state.level);
+      let leveledUp = false;
+      while (state.xp >= needed) {
+        state.xp -= needed;
+        state.level += 1;
+        needed = getXpForNextLevel(state.level);
+        leveledUp = true;
+      }
+
+      if (leveledUp) {
+        playChime(880, 0.35);
+        showToast(`⚡ LEVEL UP! Você alcançou o Nível ${state.level}!`);
+      } else {
+        playChime(587.33, 0.15);
+      }
+      saveState();
+      renderAll();
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderProfile() {
+      const rank = getRankInfo(state.level);
+      const needed = getXpForNextLevel(state.level);
+      const pct = Math.min(100, Math.round((state.xp / needed) * 100));
+
+      const badge = document.getElementById('rank-badge');
+      if (state.profile.avatar && typeof state.profile.avatar === 'string' && state.profile.avatar.startsWith('data:image/')) {
+        badge.innerHTML = `<img src="${state.profile.avatar}" alt="Avatar" class="w-full h-full object-cover" />`;
+      } else {
+        badge.textContent = rank.letter;
+      }
+      document.getElementById('profile-name').textContent = state.profile.name;
+      document.getElementById('profile-title').textContent = rank.title;
+      document.getElementById('profile-course').textContent = state.profile.course;
+      document.getElementById('profile-id').textContent = state.profile.id;
+
+      document.getElementById('level-val').textContent = state.level;
+      document.getElementById('xp-current').textContent = state.xp;
+      document.getElementById('xp-next').textContent = needed;
+      document.getElementById('xp-bar').style.width = pct + '%';
+
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-focus-today').textContent = state.focusMinutesToday;
+      document.getElementById('stat-quests-done').textContent = state.questsCompletedTotal;
+      document.getElementById('btn-sound-toggle').textContent = state.soundEnabled ? '🔊 SOM: ON' : '🔇 SOM: OFF';
+    }
+
+    function renderAttributes() {
+      const meta = [
+        { key: 'INT', name: 'INTELIGÊNCIA (INT)', desc: 'FOCO, ESTUDOS E COGNIÇÃO', color: 'text-cyan-400', bar: 'bg-cyan-400' },
+        { key: 'STR', name: 'FORÇA (STR)', desc: 'DISCIPLINA E TREINO FÍSICO', color: 'text-rose-400', bar: 'bg-rose-400' },
+        { key: 'AGI', name: 'AGILIDADE (AGI)', desc: 'CARDIO, VELOCIDADE E HÁBITOS', color: 'text-emerald-400', bar: 'bg-emerald-400' },
+        { key: 'VIT', name: 'VITALIDADE (VIT)', desc: 'ENERGIA, SONO E HIDRATAÇÃO', color: 'text-amber-400', bar: 'bg-amber-400' }
+      ];
+
+      const container = document.getElementById('attributes-list');
+      container.innerHTML = meta.map(m => {
+        const val = state.attributes[m.key] || 10;
+        const pct = Math.min(100, val);
+        return `
+          <div class="bg-slate-950/60 border border-slate-800/90 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-orbitron text-xs font-bold text-slate-200">${m.name}</div>
+                <div class="font-mono-tech text-[10px] text-slate-500">${m.desc}</div>
+              </div>
+              <div class="font-orbitron text-xl font-black ${m.color}">${val}</div>
+            </div>
+            <div class="w-full h-1 bg-slate-900 rounded-full mt-2 overflow-hidden">
+              <div class="h-full ${m.bar}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQuests() {
+      const list = document.getElementById('quest-list');
+      const filtered = state.quests.filter(q => currentQuestFilter === 'ALL' || q.attr === currentQuestFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 font-mono-tech text-xs text-slate-500">Nenhuma missão nesta categoria. Adicione uma acima!</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(q => {
+        const badgeColor = {
+          INT: 'border-cyan-500/40 text-cyan-300 bg-cyan-500/10',
+          STR: 'border-rose-500/40 text-rose-300 bg-rose-500/10',
+          AGI: 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10',
+          VIT: 'border-amber-500/40 text-amber-300 bg-amber-500/10'
+        }[q.attr] || 'border-slate-600 text-slate-300';
+
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-lg border ${q.done ? 'border-emerald-500/30 bg-emerald-950/15 opacity-70' : 'border-slate-800 bg-slate-950/60 hover:border-cyan-500/40'} transition">
+            <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${q.done ? 'checked' : ''} onchange="toggleQuest('${q.id}')"
+                class="w-4 h-4 accent-cyan-400 rounded cursor-pointer shrink-0" />
+              <div class="min-w-0">
+                <div class="text-sm font-medium ${q.done ? 'line-through text-slate-400' : 'text-slate-100'} truncate">
+                  ${escapeHtml(q.title)}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-0.5 font-mono-tech text-[10px] text-slate-400">
+                  <span class="text-purple-300">+${q.xp} XP</span>
+                  <span>•</span>
+                  <span>${q.type === 'daily' ? '🔄 Diária' : '📌 Única'}</span>
+                  ${q.subject ? `<span>• 🏷️ ${escapeHtml(q.subject)}</span>` : ''}
+                </div>
+              </div>
+            </label>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono-tech text-[11px] px-2 py-0.5 rounded border ${badgeColor}">${q.attr}</span>
+              <button onclick="deleteQuest('${q.id}')" class="text-slate-500 hover:text-rose-400 text-sm px-1" title="Remover">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlanner() {
+      const grid = document.getElementById('planner-grid');
+      grid.innerHTML = DAYS.map(day => {
+        const items = state.planner.filter(p => p.day === day);
+        return `
+          <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
+            <div class="font-orbitron text-xs font-bold text-cyan-300 border-b border-slate-800 pb-1.5 mb-2 flex justify-between">
+              <span>${day.toUpperCase()}</span>
+              <span class="font-mono-tech text-slate-500">${items.length}</span>
+            </div>
+            ${items.length === 0
+              ? `<p class="text-xs text-slate-600 font-mono-tech">Livre</p>`
+              : `<div class="space-y-1.5">
+                  ${items.map(item => `
+                    <div class="flex items-center justify-between gap-2 text-xs bg-slate-900/80 px-2.5 py-1.5 rounded border border-slate-800">
+                      <span class="text-slate-200 truncate">
+                        ${item.time ? `<span class="text-purple-400 font-mono-tech mr-1">[${escapeHtml(item.time)}]</span>` : ''}
+                        ${escapeHtml(item.task)}
+                      </span>
+                      <button onclick="deletePlannerItem('${item.id}')" class="text-slate-500 hover:text-rose-400">✕</button>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notes-list');
+      if (state.notes.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 font-mono-tech text-xs text-slate-500">Nenhuma anotação salva ainda.</div>`;
+        return;
+      }
+      list.innerHTML = state.notes.map(n => `
+        <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3.5 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-orbitron text-xs font-bold text-cyan-300">${escapeHtml(n.title)}</h4>
+              <button onclick="deleteNote('${n.id}')" class="text-slate-500 hover:text-rose-400 text-xs">✕</button>
+            </div>
+            <p class="text-xs text-slate-300 mt-1.5 whitespace-pre-wrap">${escapeHtml(n.body)}</p>
+          </div>
+          <div class="font-mono-tech text-[10px] text-slate-500">${n.date}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAchievements() {
+      const list = [
+        { title: 'Primeiro Passo', desc: 'Conclua 1 missão no sistema.', unlocked: state.questsCompletedTotal >= 1 },
+        { title: 'Foco Inicial', desc: 'Complete 25 minutos no Portal de Foco.', unlocked: state.totalFocusMinutes >= 25 },
+        { title: 'Mente de Aço', desc: 'Alcance 15 pontos em Inteligência (INT).', unlocked: state.attributes.INT >= 15 },
+        { title: 'Maratonista', desc: 'Acumule 120 minutos totais de foco.', unlocked: state.totalFocusMinutes >= 120 },
+        { title: 'Consistência', desc: 'Mantenha um Streak de 3 dias seguidos.', unlocked: state.streak >= 3 },
+        { title: 'Imparável', desc: 'Mantenha um Streak de 7 dias seguidos.', unlocked: state.streak >= 7 },
+        { title: 'Caçador Rank C', desc: 'Alcance o Nível 7.', unlocked: state.level >= 7 },
+        { title: 'Monarca do Void', desc: 'Alcance o Nível 30.', unlocked: state.level >= 30 }
+      ];
+
+      document.getElementById('achievements-grid').innerHTML = list.map(a => `
+        <div class="p-3.5 rounded-lg border ${a.unlocked ? 'border-amber-400/50 bg-amber-500/10' : 'border-slate-800 bg-slate-950/50 opacity-50'} flex items-center gap-3">
+          <div class="text-2xl">${a.unlocked ? '🏆' : '🔒'}</div>
+          <div>
+            <div class="font-orbitron text-xs font-bold ${a.unlocked ? 'text-amber-300' : 'text-slate-400'}">${a.title}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${a.desc}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFocusHistory() {
+      const el = document.getElementById('focus-history');
+      if (!state.focusHistory || state.focusHistory.length === 0) {
+        el.innerHTML = `<p class="text-slate-500">Nenhuma sessão concluída ainda.</p>`;
+        return;
+      }
+      el.innerHTML = state.focusHistory.slice(0, 8).map(h => `
+        <div class="flex justify-between bg-slate-950/60 px-2.5 py-1 rounded border border-slate-800">
+          <span>⏱️ ${h.minutes}m — ${escapeHtml(h.label || 'Foco Livre')}</span>
+          <span class="text-purple-400">+${h.xp} XP</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderAttributes();
+      renderQuests();
+      renderPlanner();
+      renderNotes();
+      renderAchievements();
+      renderFocusHistory();
+    }
+
+    // ==================== QUEST ACTIONS ====================
+    function addQuest(e) {
+      e.preventDefault();
+      const title = document.getElementById('q-title').value.trim();
+      const subject = document.getElementById('q-subject').value.trim();
+      const attr = document.getElementById('q-attr').value;
+      const xp = parseInt(document.getElementById('q-diff').value, 10);
+      const type = document.querySelector('input[name="q-type"]:checked').value;
+      if (!title) return;
+
+      state.quests.unshift({
+        id: 'q_' + Date.now(),
+        title, subject, attr, xp, type, done: false
+      });
+
+      document.getElementById('q-title').value = '';
+      document.getElementById('q-subject').value = '';
+      saveState();
+      renderQuests();
+      showToast('Nova missão adicionada!');
+    }
+
+    function toggleQuest(id) {
+      const q = state.quests.find(x => x.id === id);
+      if (!q) return;
+      q.done = !q.done;
+      if (q.done) {
+        state.questsCompletedTotal += 1;
+        gainXp(q.xp, q.attr);
+        showToast(`Missão concluída! +${q.xp} XP & +1 ${q.attr}`);
+      } else {
+        saveState();
+        renderAll();
+      }
+    }
+
+    function deleteQuest(id) {
+      state.quests = state.quests.filter(x => x.id !== id);
+      saveState();
+      renderQuests();
+    }
+
+    function setQuestFilter(filter) {
+      currentQuestFilter = filter;
+      document.querySelectorAll('.q-filter').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'q-filter px-2.5 py-1 rounded border border-cyan-500/40 bg-cyan-500/15 text-cyan-300'
+          : 'q-filter px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-white';
+      });
+      renderQuests();
+    }
+
+    // ==================== FOCUS TIMER ====================
+    let timerSeconds = 25 * 60;
+    let timerInitialSeconds = 25 * 60;
+    let timerInterval = null;
+    let isBreakMode = false;
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function setTimerPreset(mins, label, breakMode = false) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('btn-timer-start').textContent = 'ENTRAR NO PORTAL';
+      }
+      isBreakMode = breakMode;
+      timerInitialSeconds = mins * 60;
+      timerSeconds = timerInitialSeconds;
+      document.getElementById('timer-mode-label').textContent = `MODO // ${label}`;
+      updateTimerDisplay();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-start');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'RETOMAR PORTAL';
+        return;
+      }
+
+      btn.textContent = 'PAUSAR PORTAL';
+      timerInterval = setInterval(() => {
+        timerSeconds -= 1;
+        updateTimerDisplay();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = 'ENTRAR NO PORTAL';
+          onTimerComplete();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = timerInitialSeconds;
+      document.getElementById('btn-timer-start').textContent = 'ENTRAR NO PORTAL';
+      updateTimerDisplay();
+    }
+
+    function onTimerComplete() {
+      const mins = Math.round(timerInitialSeconds / 60);
+      if (isBreakMode) {
+        playChime(660, 0.3);
+        showToast('Pausa finalizada! Pronto para voltar ao foco.');
+        resetTimer();
+        return;
+      }
+
+      const xpEarned = mins * 2;
+      const label = document.getElementById('focus-task-label').value.trim();
+      state.focusMinutesToday += mins;
+      state.totalFocusMinutes += mins;
+      state.focusHistory.unshift({ minutes: mins, label, xp: xpEarned });
+      gainXp(xpEarned, 'INT');
+      showToast(`🔥 Portal concluído (${mins}m)! +${xpEarned} XP & +1 INT!`);
+      resetTimer();
+    }
+
+    // ==================== PLANNER & NOTES ====================
+    function addPlannerItem(e) {
+      e.preventDefault();
+      const day = document.getElementById('p-day').value;
+      const time = document.getElementById('p-time').value.trim();
+      const task = document.getElementById('p-task').value.trim();
+      if (!task) return;
+      state.planner.push({ id: 'p_' + Date.now(), day, time, task });
+      document.getElementById('p-time').value = '';
+      document.getElementById('p-task').value = '';
+      saveState();
+      renderPlanner();
+    }
+
+    function deletePlannerItem(id) {
+      state.planner = state.planner.filter(p => p.id !== id);
+      saveState();
+      renderPlanner();
+    }
+
+    function addNote(e) {
+      e.preventDefault();
+      const title = document.getElementById('n-title').value.trim();
+      const body = document.getElementById('n-body').value.trim();
+      if (!title || !body) return;
+      state.notes.unshift({
+        id: 'n_' + Date.now(),
+        title,
+        body,
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      document.getElementById('n-title').value = '';
+      document.getElementById('n-body').value = '';
+      saveState();
+      renderNotes();
+      showToast('Anotação salva!');
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      saveState();
+      renderNotes();
+    }
+
+    // ==================== TABS, PROFILE & BACKUP ====================
+    function switchTab(tabName) {
+      ['quests', 'focus', 'planner', 'notes', 'achievements'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tabName);
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tabName);
+      });
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecione um arquivo de imagem válido.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSize = 200;
+          let w = img.width;
+          let h = img.height;
+          if (w > h) {
+            if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+          } else {
+            if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          state.profile.avatar = canvas.toDataURL('image/jpeg', 0.82);
+          saveState();
+          renderProfile();
+          showToast('Foto de perfil atualizada!');
+        };
+        img.onerror = () => showToast('Erro ao carregar imagem.');
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function editProfile() {
+      const name = prompt('Seu nome ou apelido de Caçador:', state.profile.name);
+      if (name && name.trim()) state.profile.name = name.trim().toUpperCase();
+      const course = prompt('Seu objetivo / curso / foco atual:', state.profile.course);
+      if (course && course.trim()) state.profile.course = course.trim();
+      saveState();
+      renderProfile();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `void-system-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado!');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.attributes || !Array.isArray(parsed.quests)) {
+            throw new Error('Invalid');
+          }
+          const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          if (merged.profile && merged.profile.avatar && !String(merged.profile.avatar).startsWith('data:image/')) {
+            merged.profile.avatar = '';
+          }
+          state = merged;
+          saveState();
+          renderAll();
+          showToast('Dados restaurados com sucesso!');
+        } catch {
+          showToast('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetSystem() {
+      if (!confirm('Tem certeza que deseja resetar todo o progresso do Void System?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+      showToast('Sistema reiniciado.');
+    }
+
+    // ==================== UTILS & PWA ====================
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function updateClock() {
+      document.getElementById('hud-clock').textContent = new Date().toLocaleTimeString('pt-BR');
+    }
+
+    // PWA Install Prompt
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwa-banner').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('pwa-banner').classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // INIT
+    checkDailyRollover();
+    renderAll();
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
